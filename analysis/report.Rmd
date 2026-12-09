@@ -25,7 +25,7 @@ library(knitr)
 source("R/mam_processing.R")
 ```
 
-> **The recording in this report is simulated** by `R/simulate_mam.R`: a
+> **The recording in this report is simulated** by `data-raw/simulate_mam.R`: a
 > 60-s Arduino stream (10-bit ADC) with alternating 10-s *rest* and *clench*
 > blocks, PC-clock timestamps for every sample, 50 Hz mains hum, baseline drift
 > and one clipped segment. No real recordings are included.

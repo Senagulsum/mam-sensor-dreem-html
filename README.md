@@ -4,7 +4,7 @@ R / R Markdown pipeline for **MaM Sense** board EMG recordings streamed from an 
 
 **[View the rendered HTML report](https://Senagulsum.github.io/mam-sensor-dreem-html/)** · [source](analysis/report.Rmd)
 
-> **Data notice:** `data/simulated_sample.csv` is **simulated** by [`R/simulate_mam.R`](R/simulate_mam.R). No real recordings are included.
+> **Data notice:** `data/simulated_sample.csv` is **simulated** by [`data-raw/simulate_mam.R`](data-raw/simulate_mam.R). No real recordings are included.
 
 ## What it does (`R/mam_processing.R`)
 
@@ -37,6 +37,19 @@ Tested with R 4.6.1. The Dreem links in the report are `params` in `analysis/rep
 
 - Base R only for the signal processing, so the pipeline runs without extra DSP packages.
 - Not a medical device pipeline. It is not affiliated with the makers of the MaM Sense board or the Dreem headband.
+
+## Repository layout
+
+```
+R/            core functions only (mam_processing.R), no data generation
+data-raw/     simulate_mam.R: script that generates the synthetic inputs
+data/         generated inputs (simulated_sample.csv); replace with your own files in the same format
+analysis/     report.Rmd: the analysis, reading only from data/
+docs/         index.html: rendered report, served by GitHub Pages
+run_all.R     regenerates data/ and renders docs/index.html
+```
+
+To run the pipeline on real data, keep `R/` and `analysis/`, skip `data-raw/`, and place your files in `data/`.
 
 ## License
 

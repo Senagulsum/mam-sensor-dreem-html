@@ -1,7 +1,7 @@
 # Regenerate the simulated MaM recording and render the HTML report.
 # Run from the repository root: Rscript run_all.R
 
-source("R/simulate_mam.R")
+source("data-raw/simulate_mam.R")
 dir.create("data", showWarnings = FALSE)
 readr::write_csv(simulate_mam_emg(), "data/simulated_sample.csv")
 
