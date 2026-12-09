@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MaM Lab</title>
+<style>
+:root{color-scheme:light;--bg:#f3f2ee;--surface:#fcfcfb;--line:#dddbd3;--text:#0b0b0b;--text2:#52514e;--muted:#8a887f;--accent:#2a78d6;--accent2:#1baf7a;--grid:#e6e4dc;--good:#0ca30c;--warn:#d98e00;--bad:#d03b3b;--band:rgba(42,120,214,.07);--mark:#6250d6}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111110;--surface:#1a1a19;--line:#34342f;--text:#f0efec;--text2:#c3c2b7;--muted:#8d8c83;--accent:#3987e5;--accent2:#199e70;--grid:#2a2a27;--good:#0ca30c;--warn:#fab219;--bad:#e66767;--band:rgba(57,135,229,.10);--mark:#9085e9}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:17px;letter-spacing:.2px}.brand span{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input[type=text]{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 12px}
+button{cursor:pointer}button:hover{border-color:var(--muted)}button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.rec.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.chip{font-size:12.5px;color:var(--text2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--bg)}
+nav{display:flex;gap:4px;padding:0 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:9px 14px;color:var(--text2)}
+nav button.on{border-bottom-color:var(--accent);color:var(--text);font-weight:600}
+nav .navlink{margin-left:auto;align-self:center;font-size:13px;color:var(--accent);text-decoration:none;white-space:nowrap}nav .navlink:hover{text-decoration:underline}
+nav{flex-wrap:wrap}a{color:var(--accent)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:14px 18px;max-width:1500px;margin:0 auto}
+main.single{display:block;max-width:980px}
+@media (max-width:980px){main{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 16px;margin-top:10px;font-size:13px}.dgrid div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--grid);padding:3px 0}.dgrid b{font-weight:500;color:var(--text2)}
+.card h3{margin:0 0 8px;font-size:12px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:7px 16px;background:var(--surface)}.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+canvas{display:block;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+#scope{height:330px}#aux{height:150px;margin-top:10px}
+.cap{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+.cue{display:flex;justify-content:space-between;align-items:center;background:var(--text);color:var(--surface);border-radius:10px;padding:12px 18px;margin-bottom:10px}
+.cue b{font-size:26px;letter-spacing:.5px}.cue span{font-size:26px;font-variant-numeric:tabular-nums}.cue small{display:block;opacity:.7;font-size:12px}
+.hrow{display:grid;grid-template-columns:14px 1fr;gap:2px 8px;padding:5px 0;border-top:1px solid var(--grid)}.hrow:first-of-type{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:5px;background:var(--muted)}.dot.good{background:var(--good)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.hrow b{font-weight:600}.hrow p{margin:0;grid-column:2;color:var(--text2);font-size:12.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--grid);border-radius:8px;padding:7px 10px}.metric small{display:block;color:var(--muted);font-size:11.5px}.metric b{font-size:20px;font-variant-numeric:tabular-nums}.metric i{font-style:normal;font-size:12px;color:var(--text2);margin-left:3px}
+pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin:0;color:var(--text2);max-height:320px;overflow:auto}
+label{font-size:13px;color:var(--text2)}
+.note{font-size:12.5px;color:var(--text2);margin:8px 0 0}
+.err{background:var(--bad);color:#fff;padding:9px 18px;display:none}
+.guide h2{font-size:17px;margin:20px 0 6px}.guide li{margin:3px 0}.guide table{border-collapse:collapse;width:100%}.guide td,.guide th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top;font-size:13.5px}
+.bar{height:8px;border-radius:5px;background:var(--grid);overflow:hidden;margin-top:6px}.bar div{height:100%;background:var(--accent2);width:0}
+[hidden]{display:none!important}
+#eyeStage{position:fixed;inset:0;z-index:50;background:#1d1e20;color:#e8e6e1;overflow:hidden;font-family:system-ui,sans-serif}
+#eyeStage .es-top{position:absolute;left:24px;top:18px;max-width:42vw;font-size:17px;color:#d6d4cd}
+#eyeStage .es-right{position:absolute;right:24px;top:14px;display:flex;gap:16px;align-items:center;font-size:15px;color:#b9b7af}
+#eyeStage .es-right b{font-size:26px;color:#e8e6e1;font-variant-numeric:tabular-nums;min-width:2.5em;text-align:right}
+#eyeStage .es-right button{background:#2c2d30;color:#e8e6e1;border-color:#4a4b4f}
+#esCue{position:absolute;left:50%;top:19%;transform:translate(-50%,-50%);font-size:56px;font-weight:700;letter-spacing:3px;color:#f0eee8}
+#eyeStage.vertical #esCue{left:24%;top:50%}
+#esDot{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#f2c14e;box-shadow:0 0 0 4px rgba(242,193,78,.18);transition:transform .12s}
+#esDot.flash{transform:scale(1.9);background:#fff}
+#eyeStage .es-bottom{position:absolute;left:24px;bottom:16px;width:min(40vw,560px)}
+#esTrace{height:110px;background:#232427;border-color:#3a3b3f}
+#esQual{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px;color:#9fd49f}#esQual.warn{color:#f0b84a}#esQual.bad{color:#ef7c7c}
+#clockNote{font-size:12px;color:var(--text2);margin:6px 0 0}
+.phone-row{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--grid)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">MaM Lab<span>EMG · EOG · ECG for the MaM Sense board</span></div>
+  <div class="row">
+    <button id="btnConnect" class="primary">Connect Arduino</button>
+    <button id="btnOpen">Open a recording</button><input type="file" id="fileLog" accept=".csv" hidden>
+    <button id="btnDemo">Demo signal</button>
+    <button id="btnStop" hidden>Disconnect</button>
+    <span id="connState" class="chip">Not connected</span>
+  </div>
+</header>
+<div id="err" class="err"></div>
+<nav><button data-tab="live" class="on">Live</button><button data-tab="dreem">Dreem</button><button data-tab="sync">Dreem sync</button><button data-tab="guide">Setup guide</button><a class="navlink" href="https://senagulsum.github.io/dreem-sleep-html-report/" target="_blank" rel="noopener">Dreem sleep report ↗</a></nav>
+
+<main id="tab-live">
+  <section>
+    <div class="row" style="margin-bottom:10px">
+      <div class="seg" id="modeSeg"><button data-mode="emg" class="on">EMG · muscle</button><button data-mode="eog">EOG · eyes</button><button data-mode="ecg">ECG · heart</button></div>
+      <span class="chip" id="modeHint">Set the switch on the board to EMG too</span>
+      <span style="flex:1"></span>
+      <div class="seg" id="viewSeg"><button data-view="filtered" class="on">Filtered</button><button data-view="raw">Raw</button></div>
+      <select id="winSel" title="Time shown"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="30">30 s</option></select>
+      <button id="btnPause">Pause</button>
+    </div>
+    <div class="cue" id="cue" hidden><div><small id="cueStep"></small><b id="cueText"></b></div><span id="cueTime"></span></div>
+    <canvas id="scope"></canvas>
+    <div class="cap" id="scopeCap">Connect the Arduino, open a saved recording, or start the demo signal.</div>
+    <canvas id="aux"></canvas>
+    <div class="cap" id="auxCap"></div>
+    <canvas id="dreemScope" hidden style="height:150px;margin-top:10px"></canvas>
+    <div class="cap" id="dreemCap" hidden>Dreem live preview (device units, unverified scale)</div>
+  </section>
+  <aside>
+    <div class="card"><h3>Signal check</h3><div id="health"><p class="note" style="margin:0">Waiting for data.</p></div><p id="clockNote" hidden></p></div>
+    <div class="card"><h3 id="metricsTitle">Muscle</h3><div class="grid2" id="metrics"></div><div class="bar" id="lvlBar" hidden><div></div></div></div>
+    <div class="card"><h3>Tests</h3>
+      <div class="row" id="testBtns"></div>
+      <div id="eogOpts" hidden style="margin-top:10px">
+        <div class="row"><label>Electrodes <select id="eogPlace"><option value="horizontal">beside the eyes (left / right)</option><option value="vertical">above and below one eye (up / down, blinks)</option></select></label></div>
+        <div class="row" style="margin-top:6px"><button id="eogFlip">Swap left and right</button><label>Sensitivity <input type="range" id="eogSens" min="3" max="12" step="0.5" value="6"></label></div>
+      </div>
+      <label style="display:block;margin-top:10px"><input type="checkbox" id="speak" checked> Spoken cues</label>
+    </div>
+    <div class="card"><h3>Recording</h3>
+      <div class="row"><button id="btnRec" class="rec">● Record</button><button id="btnMark" disabled>Add marker</button><button id="btnSave" disabled>Save CSV</button></div>
+      <div class="row" style="margin-top:8px"><input type="text" id="markLabel" placeholder="marker label (optional)" style="flex:1;min-width:0"></div>
+      <p class="note" id="recInfo">Raw samples are saved untouched, with the PC clock time of every sample. Space bar adds a marker.</p>
+    </div>
+    <div class="card" id="reportCard" hidden><h3>Last test result</h3><pre id="report"></pre><div class="row" style="margin-top:8px"><button id="btnCopy">Copy result</button></div></div>
+  </aside>
+</main>
+
+<main id="tab-dreem" class="single" hidden>
+  <div class="card"><h3>Sleep report analysis</h3>
+    <p style="margin:0">Exported Dreem sleep reports (<code>sleep_stages.csv</code>) can be analysed with the companion R pipeline: hypnograms, sleep metrics, stage transitions and agreement with the device summary. <a href="https://senagulsum.github.io/dreem-sleep-html-report/" target="_blank" rel="noopener">Open the Dreem sleep report ↗</a> · <a href="https://github.com/Senagulsum/dreem-sleep-html-report" target="_blank" rel="noopener">code</a></p>
+    <p class="note" style="font-size:11.5px">Unofficial research tool. Not affiliated with or endorsed by the maker of the Dreem headband, and not a medical device. Use it only with a headband you own.</p>
+  </div>
+  <div class="card"><h3>Headband (Bluetooth, no phone)</h3>
+    <div class="row"><button id="dreemProfileBtn">Load connection profile</button><input type="file" id="dreemProfile" accept=".json" hidden><button id="dreemBtBtn" class="primary">Connect headband</button><label style="font-size:12px"><input type="checkbox" id="dreemBtAll"> show all devices</label><button id="dreemRefresh" disabled>Refresh status</button></div>
+    <div class="row" style="margin-top:6px"><span id="dreemBtState">Not connected</span></div>
+    <div id="dreemStatus" class="dgrid" hidden></div>
+    <p class="note" style="font-size:11.5px">Needs Chrome or Edge and the PC's Bluetooth. The headband takes one connection at a time, so first press Disconnect in Dreem Local or turn the phone's Bluetooth off. The connection profile is a private JSON file exported from the Dreem Local phone app; it stays in this page and is never saved or uploaded. This page never starts or stops a night, resets, or changes firmware or Wi-Fi.</p>
+  </div>
+  <div class="card"><h3>Live EEG</h3>
+    <div class="row"><button id="dreemLiveStart" disabled>Start live EEG</button><button id="dreemLiveStop" disabled>Stop live EEG</button><button id="dreemSaveBtn2" disabled>Save Dreem live CSV</button><span id="dreemLiveInfo" class="note" style="margin:0"></span></div>
+    <canvas id="dreemScope3" hidden style="height:220px;margin-top:10px"></canvas>
+    <div class="cap" id="dreemCap3" hidden>Dreem live preview (device units, unverified scale). The same trace shows under the MaM signal on the Live tab.</div>
+  </div>
+  <div class="card"><h3>Sleep reports</h3>
+    <div class="row"><button id="dreemRepLatest" disabled>Download latest sleep report</button><button id="dreemRepMedical" disabled>Download medical recordings</button><span id="dreemRepState" class="note" style="margin:0"></span></div>
+    <p class="note" style="font-size:11.5px">The latest report has the headband's own sleep stages and summary. Medical recordings hold start/stop times and signal quality only. Each download is saved as a ZIP (same files the phone app keeps) and opened below. The headband must be idle: no night recording, no live EEG.</p>
+  </div>
+  <div class="card"><h3>Open saved files</h3>
+    <div class="row"><button id="dreemOpenBtn">Open a file…</button><input type="file" id="dreemOpen" accept=".zip,.bin,.data,.csv" hidden><select id="dreemOpenPick" hidden></select><button id="dreemOpenSave" hidden>Save this report as ZIP</button></div>
+    <p class="note" id="dreemOpenInfo" style="font-size:11.5px">Opens report ZIPs from this page or the phone (including the phone's multi-report exports), report_container.bin, reporting_v2.data, pharma_report.data, and Dreem live EEG CSVs (Dreem Local <code>eeg_preview.csv</code> or <code>Dreem_live_*.csv</code>).</p>
+    <div id="dreemView" hidden style="margin-top:10px">
+      <canvas id="dreemHypno" hidden style="height:200px"></canvas>
+      <div id="dreemDur" class="dgrid" hidden></div>
+      <canvas id="dreemEegAll" hidden style="height:110px;cursor:crosshair"></canvas>
+      <canvas id="dreemEegWin" hidden style="height:220px;margin-top:8px"></canvas>
+      <div class="cap" id="dreemEegCap" hidden></div>
+      <pre id="dreemText" style="margin-top:10px"></pre>
+    </div>
+  </div>
+</main>
+
+<main id="tab-sync" class="single" hidden>
+  <div class="card">
+    <div class="phone-row"><div class="row"><b>Phone</b><button id="phoneBtn">Check phone over USB</button><span id="phoneState">Not checked</span></div>
+      <p class="note" style="font-size:11.5px">This only shows that the phone's USB-debugging interface is visible to this computer. It cannot tell whether the computer is authorised or whether Dreem Local is running; <code>adb devices</code> shows that.</p>
+      <div class="row" style="margin-top:8px"><b>Dreem live</b><button id="dreemLiveBtn">Connect Dreem live</button><span id="dreemLiveState">Not connected</span><button id="dreemSaveBtn" disabled>Save Dreem live CSV</button></div>
+      <p class="note" style="font-size:11.5px">No phone? The <b>Dreem</b> tab connects the PC straight to the headband by Bluetooth; its live EEG shows up here too.</p></div>
+    <h3>Put a MaM recording and a Dreem recording on one clock</h3>
+    <p style="margin:0 0 10px">The PC and the phone keep slightly different time. Do the same thing on both devices at the start of a session (five hard blinks, or three jaw clenches), then let the app find the shift that lines the two recordings up. With Dreem live connected, both recordings already share the PC clock (to about 0.02 s), so the Align step is only a cross-check.</p>
+    <div class="row">
+      <button id="syncMamBtn">1. MaM recording (CSV saved by this app)</button><input type="file" id="syncMam" accept=".csv" hidden>
+      <button id="syncDreemBtn">2. Dreem preview CSV (from Dreem Local)</button><input type="file" id="syncDreem" accept=".csv" hidden>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label>Shared event <select id="syncKind"><option value="slow">Blinks / eye movements (MaM in EOG mode)</option><option value="fast">Jaw clench / muscle (MaM in EMG mode)</option></select></label>
+      <button id="syncGo" class="primary" disabled>3. Align</button>
+      <button id="syncSave" disabled>Save Dreem CSV on the PC clock</button>
+    </div>
+    <p class="note" id="syncInfo">Load both files to begin.</p>
+  </div>
+  <canvas id="dreemScope2" hidden style="height:220px;margin-bottom:6px"></canvas>
+  <div class="cap" id="dreemCap2" hidden style="margin-bottom:12px">Dreem live preview (device units, unverified scale). The same trace sits under the MaM signal on the Live tab, so both can be watched together there.</div>
+  <canvas id="syncPlot" style="height:300px"></canvas>
+  <div class="cap">Activity tracks of both recordings after alignment (each scaled to its own maximum). Peaks should coincide.</div>
+  <canvas id="syncCurve" style="height:170px;margin-top:10px"></canvas>
+  <div class="cap">Match quality for every tested clock shift. One sharp peak means a trustworthy alignment.</div>
+</main>
+
+<div id="eyeStage" hidden>
+  <div class="es-top">Follow the dot with your eyes only. Keep your head still.</div>
+  <div class="es-right"><span id="esStep"></span><b id="esTime"></b><button id="esCancel">Cancel</button></div>
+  <div id="esCue"></div>
+  <div id="esDot"></div>
+  <div class="es-bottom"><canvas id="esTrace"></canvas><div id="esQual"></div></div>
+</div>
+<main id="tab-guide" class="single guide" hidden>
+<div class="card">
+<h2 style="margin-top:0">Before electrodes touch skin</h2>
+<ul>
+<li><b>Laptop on battery.</b> Unplug the charger and every mains-powered USB device or monitor before putting electrodes on, and keep them unplugged until the electrodes are off. This board has no isolation from the computer.</li>
+<li><b>9 V battery in the MaM DC socket.</b> The board needs 8 to 12 V. USB 5 V through a jumper is not enough: the output then stays flat or sits near 3.5 V.</li>
+<li><b>Only two wires between the boards:</b> MaM OUT to Uno A0, MaM GND to Uno GND. Nothing on the MaM Vin pin. That pin carries the 9 V and must never touch the Uno 5V pin.</li>
+<li>Not a medical device. Do not use it on broken skin, and do not use it to judge your health.</li>
+</ul>
+<h2>Where the three electrodes go</h2>
+<p>Two leads measure, one is the reference. On your cable black goes to the sleeve of the plug, which is normally the reference; red and white are the measuring pair. Confirm with the electrode figure in the MaM datasheet.</p>
+<table>
+<tr><th>Mode</th><th>Measuring pair (red, white)</th><th>Reference (black)</th><th>What you should see</th></tr>
+<tr><td>EMG, biceps</td><td>Both on the belly of the muscle, 2 cm apart, in line with the arm. The spot is one third of the way up from the elbow crease towards the shoulder tip.</td><td>A bony spot nearby: the elbow point or the wrist.</td><td>Flat line at rest, a dense burst while you flex against resistance.</td></tr>
+<tr><td>EOG, left / right</td><td>One beside the outer corner of each eye.</td><td>Middle of the forehead.</td><td>A step each time the eyes jump sideways, drifting back within 2 s.</td></tr>
+<tr><td>EOG, blinks, up / down</td><td>One above the eyebrow and one below the same eye.</td><td>Middle of the forehead.</td><td>A sharp pulse for every blink.</td></tr>
+<tr><td>ECG</td><td>One below each collarbone, or one on the inside of each wrist.</td><td>Lower left ribs, or the right ankle.</td><td>One tall spike per heartbeat.</td></tr>
+</table>
+<h2>Getting a clean signal</h2>
+<ul>
+<li>Wipe the skin with alcohol and let it dry. Use fresh gel electrodes and press them on for 10 seconds. Old or reused electrodes are the most common cause of a weak signal.</li>
+<li>Tape the leads to the skin a few centimetres from each electrode so they cannot swing. Keep the three leads together.</li>
+<li>Sit away from chargers and power strips. The Signal check card shows how much 50 Hz hum is getting in.</li>
+</ul>
+<h2>Firmware</h2>
+<p>The app works with the sketch that is already on the Uno (it will report about 466 samples per second). Upload <b>MaMLab_Firmware.ino</b> with the Arduino IDE for an exact 1000 samples per second. Close Processing and the Arduino Serial Monitor before pressing Connect: only one program can hold the COM port.</p>
+</div>
+</main>
+
+<script>
+/*__CORE__*/
+</script>
+<script>
+/*__DREEM__*/
+</script>
+<script>
+/*__UI__*/
+</script>
+</body>
+</html>

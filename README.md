@@ -1,55 +1,62 @@
 # mam-sensor-dreem-html
 
-R / R Markdown pipeline for **MaM Sense** board EMG recordings streamed from an Arduino (10-bit ADC, PC-clock timestamps, task markers), rendered as a tabbed HTML report. A **Dreem sleep report** tab links to the separate [dreem-sleep-html-report](https://github.com/Senagulsum/dreem-sleep-html-report) repository.
+**MaM Lab** is a single-file browser app for recording and checking **EMG, EOG and ECG** from a **MaM Sense** board connected through an Arduino Uno. It also has a **Dreem** tab that reads a Dreem headband over Web Bluetooth and a **Dreem sync** tab that puts MaM and Dreem recordings on one clock.
 
-**[View the rendered HTML report](https://Senagulsum.github.io/mam-sensor-dreem-html/)** · [source](analysis/report.Rmd)
+**[Open the app](https://senagulsum.github.io/mam-sensor-dreem-html/)** (Chrome or Edge on a computer) · [source](app/)
 
-> **Data notice:** `data/simulated_sample.csv` is **simulated** by [`data-raw/simulate_mam.R`](data-raw/simulate_mam.R). No real recordings are included.
+The **Demo signal** button runs the whole interface without any hardware.
 
-## What it does (`R/mam_processing.R`)
+> **Research and teaching tool, unofficial.** Not a medical device. The Dreem features are not affiliated with or endorsed by the maker of the Dreem headband; use them only with a headband you own. Developed with AI coding assistance.
 
-| Tab | Methods |
+## Tabs
+
+| Tab | What it does |
 |---|---|
-| Signal check | Effective sampling rate and USB timing jitter from the PC clock; % clipped samples; stuck/flatline runs; 50 Hz mains power share (FFT) |
-| Filtering | 20 Hz high-pass and 50 Hz notch as second-order IIR (RBJ biquad) filters in base R; clipped samples masked; 100 ms RMS envelope; raw vs filtered spectrum |
-| Task blocks | Per-block RMS from task markers and contraction-to-rest ratio |
-| Dreem sleep report | Link to the separate Dreem-style hypnogram report and repository |
+| **Live** | Connect the Arduino over Web Serial (MaM Lab firmware at 250000 baud, 1000 samples/s, or the older sketch at 115200 baud), open a saved recording, or start the demo signal. EMG / EOG / ECG modes with mode-specific filters (IIR band-pass and 50 Hz notches). The **Signal check** card grades amplifier bias, clipping, 50 Hz hum and sample rate in plain language. Live metrics: EMG envelope, % of maximum, contractions and median frequency; EOG blinks and gaze direction; ECG heart rate, RR, RMSSD and SDNN. Guided tests: Muscle check, Arm protocol, Eye check, a full-screen Eye protocol and Heart check. Recording with markers (Space bar) and CSV export of untouched raw samples with PC-clock timestamps. |
+| **Dreem** | Web Bluetooth link to the headband using a private connection profile from the Dreem Local phone app, which stays in the page and is never uploaded. Headband status, live EEG preview with CSV export, download of the latest sleep report and medical recording metadata as ZIP, and a viewer for saved reports (hypnogram, stage durations) and preview-EEG files. A **Sleep report analysis** card links to the companion [Dreem sleep report](https://senagulsum.github.io/dreem-sleep-html-report/) ([code](https://github.com/Senagulsum/dreem-sleep-html-report)). |
+| **Dreem sync** | Optional read-only live link from the Dreem Local phone app over USB (`adb forward tcp:8765 tcp:8765`), plus offline alignment of a MaM recording and a Dreem preview CSV. You perform a shared event on both devices (five hard blinks or three jaw clenches), and cross-correlation of activity tracks finds the clock offset. |
+| **Setup guide** | Electrical safety (laptop on battery, 9 V supply, two-wire connection), electrode placement for each mode, signal-quality tips and firmware notes. |
 
-## Input format
+The navigation bar also links to the Dreem sleep report. Links open in a new tab so a running session is not interrupted.
 
-```
-sample_index, pc_time (YYYY-mm-dd HH:MM:SS.mmm), raw (0-1023), marker
-```
+## Privacy
 
-## Reproduce
-
-```r
-install.packages(c("dplyr", "tidyr", "readr", "ggplot2", "rmarkdown", "knitr"))
-```
-
-```bash
-Rscript run_all.R
-```
-
-Tested with R 4.6.1. The Dreem links in the report are `params` in `analysis/report.Rmd`.
-
-## Notes
-
-- Base R only for the signal processing, so the pipeline runs without extra DSP packages.
-- Not a medical device pipeline. It is not affiliated with the makers of the MaM Sense board or the Dreem headband.
+Everything runs in your browser. The page has no server, account or analytics, and nothing is uploaded. Recordings are saved only when you press Save. The Dreem connection profile is held in memory for the session only.
 
 ## Repository layout
 
 ```
-R/            core functions only (mam_processing.R), no data generation
-data-raw/     simulate_mam.R: script that generates the synthetic inputs
-data/         generated inputs (simulated_sample.csv); replace with your own files in the same format
-analysis/     report.Rmd: the analysis, reading only from data/
-docs/         index.html: rendered report, served by GitHub Pages
-run_all.R     regenerates data/ and renders docs/index.html
+app/                     app source: shell.html (layout, styles), core.js (filters, signal checks,
+                         EMG/EOG/ECG analysers, serial parser, clock alignment), dreem.js (report decoding,
+                         ZIP), ui.js (page logic); build.py inlines them into one file
+docs/index.html          the built app, served by GitHub Pages
+docs/emg-report.html     R Markdown EMG processing report on simulated data (see below)
+firmware/                MaMLab_Firmware.ino for the Arduino Uno (compact 1000 samples/s stream)
+R/, data-raw/, data/,    companion R pipeline: signal checks, IIR filtering and task-block RMS for an
+analysis/, run_all.R     Arduino EMG stream, run on simulated data
 ```
 
-To run the pipeline on real data, keep `R/` and `analysis/`, skip `data-raw/`, and place your files in `data/`.
+## Build
+
+```bash
+python app/build.py
+```
+
+This writes `docs/index.html` from the four files in `app/`. No dependencies are needed; the result is one self-contained HTML file that also works when opened from disk.
+
+The companion R report is built with `Rscript run_all.R`, which writes `docs/emg-report.html` ([view](https://senagulsum.github.io/mam-sensor-dreem-html/emg-report.html)).
+
+## Hardware
+
+- MaM Sense board, powered from a 9 V battery at its DC socket
+- Arduino Uno: MaM OUT to A0, MaM GND to GND, nothing else
+- Upload `firmware/MaMLab_Firmware/MaMLab_Firmware.ino` for an exact 1000 samples/s; the older sketch also works at about 466 samples/s
+
+## Limits
+
+- EOG and ECG detection thresholds were tuned on synthetic signals. Microvolt values are approximate because they rely on the board's printed gain.
+- Dreem live preview values are device units; their sample rate, electrode assignment and physical scale are unverified.
+- Browser tests from development are not included because they use personal recordings.
 
 ## License
 
