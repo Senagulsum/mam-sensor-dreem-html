@@ -1,0 +1,121 @@
+---
+title: "MaM Sense EMG signal report"
+subtitle: "Signal checks, filtering and task blocks on a simulated recording"
+output:
+  html_document:
+    theme: flatly
+    code_folding: hide
+    df_print: kable
+params:
+  dreem_repo: "https://github.com/Senagulsum/dreem-sleep-html-report"
+  dreem_report: "https://Senagulsum.github.io/dreem-sleep-html-report/"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.width = 9, fig.height = 4.5, dpi = 110)
+# Paths are relative to the repository root (run_all.R sets knit_root_dir)
+```
+
+```{r packages}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+source("R/mam_processing.R")
+```
+
+> **The recording in this report is simulated** by `R/simulate_mam.R`: a
+> 60-s Arduino stream (10-bit ADC) with alternating 10-s *rest* and *clench*
+> blocks, PC-clock timestamps for every sample, 50 Hz mains hum, baseline drift
+> and one clipped segment. No real recordings are included.
+
+```{r load}
+rec <- read_mam("data/simulated_sample.csv")
+fs_est <- estimate_fs(rec)
+fs <- round(fs_est[["fs_hz"]])
+proc <- process_emg(rec, fs)
+```
+
+## Results {.tabset}
+
+### Signal check
+
+Sampling is estimated from the PC clock rather than taken from the nominal
+rate. Checks run on the raw ADC counts before any filtering.
+
+```{r check}
+tibble(samples = nrow(rec), fs_estimated_hz = round(fs_est[["fs_hz"]], 1),
+       timing_jitter_ms = round(fs_est[["jitter_ms"]], 3))
+signal_check(rec, fs)
+```
+
+### Filtering
+
+20 Hz high-pass and 50 Hz notch (second-order IIR filters in base R), clipped
+samples masked, then a 100-ms RMS envelope.
+
+```{r filter, fig.height = 6}
+proc |>
+  select(t_s, Raw = raw, Filtered = filtered, `RMS envelope` = envelope) |>
+  pivot_longer(-t_s) |>
+  mutate(name = factor(name, c("Raw", "Filtered", "RMS envelope"))) |>
+  ggplot(aes(t_s, value)) +
+  geom_line(linewidth = 0.15, colour = "#253494") +
+  facet_wrap(~ name, ncol = 1, scales = "free_y") +
+  labs(x = "Time (s)", y = NULL) +
+  theme_minimal()
+```
+
+```{r spectrum}
+spec_df <- function(x, label) {
+  x <- x[!is.na(x)] - mean(x, na.rm = TRUE)
+  p <- Mod(fft(x))^2
+  f <- (seq_along(p) - 1) * fs / length(p)
+  tibble(freq = f, power = p, signal = label) |> filter(freq > 1, freq < fs / 2)
+}
+bind_rows(spec_df(proc$raw, "Raw"), spec_df(proc$filtered, "Filtered")) |>
+  mutate(bin = round(freq)) |>
+  group_by(signal, bin) |> summarise(power = mean(power), .groups = "drop") |>
+  ggplot(aes(bin, power, colour = signal)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Frequency (Hz)", y = "Power (log)", colour = NULL,
+       title = "Mains peak at 50 Hz removed; drift below 20 Hz attenuated") +
+  theme_minimal()
+```
+
+### Task blocks
+
+RMS per marker-defined block and the ratio to mean rest RMS.
+
+```{r blocks}
+block_summary(proc) |>
+  mutate(across(c(start_s, end_s, rms, ratio_to_rest), ~ round(.x, 2)))
+```
+
+```{r blocks-plot, fig.height = 3.5}
+block_summary(proc) |>
+  ggplot(aes(factor(block_id), rms, fill = block)) +
+  geom_col() +
+  scale_fill_manual(values = c(rest = "grey60", clench = "#d7301f")) +
+  labs(x = "Block", y = "RMS (ADC counts)", fill = NULL) +
+  theme_minimal()
+```
+
+### Dreem sleep report
+
+The MaM Sense board and a Dreem-style headband can be recorded in the same
+session. The headband side (hypnograms, sleep metrics, stage transitions and
+device-agreement checks) lives in its own repository:
+
+- **Report:** [`r params$dreem_report`](`r params$dreem_report`)
+- **Code:** [`r params$dreem_repo`](`r params$dreem_repo`)
+
+That repository is separate on purpose, so each pipeline can be reused alone.
+
+## Session info
+
+```{r session}
+sessionInfo()
+```

@@ -1,0 +1,16 @@
+# R session files
+.Rhistory
+.RData
+.RDataTmp
+.Rproj.user/
+*.Rproj
+# Knitting intermediates
+*_cache/
+*_files/
+analysis/*.html
+# Never commit real data
+*.rds
+*.xlsx
+*.edf
+raw_data/
+private/
